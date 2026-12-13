@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quietud</title>
+<meta name="claude:search" content="Quietud es una app de oración guiada para aquietar el alma, orar y escuchar al Espíritu Santo. La persona respira con un círculo que se expande, suelta sus preocupaciones, lee despacio un pasaje bíblico, guarda un tiempo de silencio con temporizador y escribe lo que recibió en un diario. Diseño nocturno y sereno, tipo app de meditación cristiana o lectio divina.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3eee4,#10252a);--bg2:light-dark(#e8e0d1,#173238);--ink:light-dark(#12323a,#eef1ec);--soft:light-dark(#4d6468,#a9bcbc);--acc:light-dark(#c9492a,#ff8a63);--glow:light-dark(#f6c9a5,#ffb38f);--line:light-dark(#d6cbb8,#24454c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,9vw,56px)}h2{font-size:clamp(30px,6vw,40px)}
+p{margin:.5em 0}.wrap{max-width:640px;margin:0 auto;padding:20px 18px 40px}
+button,textarea,input{font:inherit;color:inherit}
+.btn{min-height:48px;padding:12px 24px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible,.chip:focus-visible,textarea:focus-visible,.phr:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.verse{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:22px;line-height:1.35}
+.ref{font-size:13px;color:var(--soft);font-style:normal;font-family:"Nunito Sans",sans-serif}
+textarea{width:100%;min-height:110px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg2);padding:14px;font-size:16px;resize:vertical}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.brand{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600}
+.orbbox{display:grid;place-items:center;height:min(48vh,340px);position:relative}
+.orb{width:46%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff8ee 0%,var(--glow) 35%,var(--acc) 75%,transparent 76%);box-shadow:0 0 80px 20px color-mix(in srgb,var(--glow) 45%,transparent);transform:scale(.7);transition:transform 4s ease-in-out}
+.orb.in{transform:scale(1.15)}
+.orb.idle{animation:pulse 10s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(.72)}40%{transform:scale(1.08)}}
+.orbtxt{position:absolute;bottom:4%;font-family:"Cormorant Garamond",serif;font-size:26px;font-style:italic;text-align:center}
+.steps{display:grid;gap:10px;margin:26px 0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;padding:12px 14px;border-radius:16px;background:var(--bg2)}
+.steps b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--acc);color:var(--acc);font-family:"Cormorant Garamond",serif;font-size:22px}
+.steps strong{display:block}.steps span{color:var(--soft);font-size:15px}
+.mins{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.small{font-size:14px;color:var(--soft)}
+</style>
+
+<main class="wrap" id="home">
+  <div class="top"><span class="brand">Quietud</span><button class="btn ghost" id="toDiary" type="button">Mi diario</button></div>
+  <div class="orbbox"><div class="orb idle"></div><div class="orbtxt">Habla, Señor,<br>que tu siervo oye</div></div>
+  <h1>Calla tu alma.<br>Ora y escucha.</h1>
+  <p class="verse">“En Dios solamente está callada mi alma: de él viene mi salud.” <span class="ref">Salmo 62:1</span></p>
+
+  <h3 style="font-size:24px;margin-top:22px">¿Cuánto silencio hoy?</h3>
+  <div class="mins" id="mins"></div>
+  <div class="row">
+    <button class="btn" id="start" type="button">Empezar a orar</button>
+    <label class="row small"><input type="checkbox" id="snd" checked style="width:20px;height:20px"> Sonido suave</label>
+  </div>
+  <p class="small" id="streak"></p>
+
+  <ol class="steps" id="howto"></ol>
+  <p class="small">Textos bíblicos: Reina-Valera 1909 (dominio público). Tu diario se guarda solo en este dispositivo.</p>
+</main>
+
+<style>
+.sess{min-height:100vh;display:flex;flex-direction:column}
+.bar{display:flex;gap:6px;margin:6px 0 18px}.bar i{flex:1;height:4px;border-radius:4px;background:var(--line)}.bar i.on{background:var(--acc)}
+.kicker{color:var(--acc);font-weight:700;font-size:14px;margin-bottom:6px}
+.stage{flex:1}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px}
+.worries{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.worry{padding:8px 14px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);transition:opacity 2.4s,transform 2.4s,filter 2.4s}
+.worry.gone{opacity:0;transform:translateY(-60px) scale(.8);filter:blur(6px)}
+.addw{display:flex;gap:8px}.addw input{flex:1;min-height:48px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg2);padding:0 18px;font-size:16px}
+.passage{font-family:"Cormorant Garamond",serif;font-size:25px;line-height:1.5}
+.phr{background:none;border:0;padding:2px 3px;border-radius:6px;cursor:pointer;font:inherit;text-align:left;color:inherit}
+.phr.sel{background:color-mix(in srgb,var(--glow) 55%,transparent)}
+.ring{position:relative;width:min(70vw,260px);aspect-ratio:1;margin:10px auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;font-family:"Cormorant Garamond",serif;font-size:52px}
+.note{padding:14px 16px;border-radius:16px;background:var(--bg2);border-inline-start:4px solid var(--acc);font-size:15px}
+.note ul{margin:6px 0 0;padding-inline-start:20px}
+</style>
+
+<section class="wrap sess hidden" id="sess" aria-live="polite">
+  <div class="top"><button class="btn ghost" id="quit" type="button">Salir</button><span class="small" id="stepn"></span></div>
+  <div class="bar" id="bar"></div>
+  <div class="stage" id="stage"></div>
+  <div class="nav"><button class="btn ghost" id="prev" type="button">Atrás</button><button class="btn" id="next" type="button">Siguiente</button></div>
+</section>
+
+<style>
+.entry{padding:16px;border-radius:18px;background:var(--bg2);margin:12px 0}
+.entry h3{font-size:22px}.entry .lbl{font-size:13px;font-weight:700;color:var(--acc);margin-top:10px}
+.entry p{white-space:pre-wrap}
+.del{background:none;border:0;color:var(--soft);text-decoration:underline;cursor:pointer;min-height:44px;font-size:14px}
+</style>
+
+<section class="wrap hidden" id="diary">
+  <div class="top"><h2>Mi diario</h2><button class="btn ghost" id="back" type="button">Volver</button></div>
+  <p class="small">Lo que has recibido en oración. Vuelve a leerlo: Dios suele hablar en lo que se repite.</p>
+  <div id="entries"></div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='quietud.diario.v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}};
+const save=a=>{try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}};
+
+const PASSAGES=[
+ {ref:'Mateo 11:28-29',t:'Venid a mí todos los que estáis trabajados y cargados, | que yo os haré descansar. | Llevad mi yugo sobre vosotros, | y aprended de mí, | que soy manso y humilde de corazón; | y hallaréis descanso para vuestras almas.'},
+ {ref:'Salmo 23:1-3',t:'Jehová es mi pastor; | nada me faltará. | En lugares de delicados pastos me hará yacer: | junto a aguas de reposo me pastoreará. | Confortará mi alma.'},
+ {ref:'Juan 14:27',t:'La paz os dejo, | mi paz os doy: | no como el mundo la da, yo os la doy. | No se turbe vuestro corazón, | ni tenga miedo.'},
+ {ref:'Isaías 30:15',t:'En descanso y en reposo seréis salvos; | en quietud y en confianza | será vuestra fortaleza.'},
+ {ref:'Juan 10:27',t:'Mis ovejas oyen mi voz, | y yo las conozco, | y me siguen.'},
+ {ref:'1 Reyes 19:11-12',t:'Y he aquí Jehová que pasaba, | y un grande y poderoso viento | que rompía los montes; | mas Jehová no estaba en el viento. | Y tras el fuego | un silbo apacible y delicado.'},
+ {ref:'Salmo 131:2',t:'En verdad que me he comportado | y he acallado mi alma, | como un niño destetado de su madre: | como un niño destetado está mi alma.'}
+];
+const today=new Date();
+const dayIdx=Math.floor(new Date(today.getFullYear(),today.getMonth(),today.getDate())/864e5);
+const P=PASSAGES[dayIdx%PASSAGES.length];
+
+const HOW=[['Respirar','Aquieta el cuerpo y entra en tu cámara secreta (Mateo 6:6).'],['Soltar','Nombra el ruido de tu mente y entrégaselo a Dios (1 Pedro 5:7).'],['Leer despacio','Una frase de la Palabra que el Espíritu resalte.'],['Escuchar','Silencio. Sin prisa, sin forzar. Solo estar con Él.'],['Responder','Escribe lo que recibiste y ora con tus palabras.']];
+$('#howto').innerHTML=HOW.map((h,i)=>`<li><b>${i+1}</b><div><strong>${h[0]}</strong><span>${h[1]}</span></div></li>`).join('');
+
+let mins=5;
+const MINS=[3,5,10,20];
+const drawMins=()=>{$('#mins').innerHTML=MINS.map(m=>`<button class="chip" type="button" data-m="${m}" aria-pressed="${m===mins}">${m} min</button>`).join('')};
+drawMins();
+$('#mins').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){mins=+b.dataset.m;drawMins()}});
+
+const streak=()=>{const a=load();const days=new Set(a.map(x=>x.day));let n=0,d=new Date();
+ const k=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+ if(!days.has(k(d)))d.setDate(d.getDate()-1);
+ while(days.has(k(d))){n++;d.setDate(d.getDate()-1)}
+ $('#streak').textContent=a.length?`${a.length} ${a.length===1?'oración guardada':'oraciones guardadas'}${n>1?` · ${n} días seguidos`:''}`:'';};
+streak();
+
+/* sonido */
+let ac=null,drone=null;
+const audio=()=>{if(!$('#snd').checked)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}};
+const bell=()=>{const a=audio();if(!a)return;const now=a.currentTime;[528,792,1056].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.18/(i+1),now+.02);g.gain.exponentialRampToValueAtTime(.0001,now+5);o.connect(g).connect(a.destination);o.start(now);o.stop(now+5.2)})};
+const startDrone=()=>{const a=audio();if(!a||drone)return;const g=a.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.05,a.currentTime+3);
+ const os=[110,164.8,220.5].map(f=>{const o=a.createOscillator();o.type='sine';o.frequency.value=f;o.connect(g);o.start();return o});g.connect(a.destination);drone={g,os}};
+const stopDrone=()=>{if(!drone||!ac)return;const d=drone;drone=null;d.g.gain.linearRampToValueAtTime(0,ac.currentTime+2);setTimeout(()=>d.os.forEach(o=>{try{o.stop()}catch(e){}}),2200)};
+
+/* sesión */
+let step=0,S={},timers=[];
+const clear=()=>{timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[]};
+const STEPS=[
+ {k:'Paso 1 · Respirar',render(){return `<h2>Llega. Respira.</h2>
+  <p>Siéntate cómodo, pies en el suelo. Inhala diciendo por dentro <em>“Habla, Señor”</em>; exhala: <em>“tu siervo oye”</em>.</p>
+  <div class="orbbox" style="height:300px"><div class="orb" id="bo"></div><div class="orbtxt" id="bt">…</div></div>
+  <p class="verse">“Estad quietos, y conoced que yo soy Dios.” <span class="ref">Salmo 46:10</span></p>`},
+  init(){let n=0;const o=$('#bo'),t=$('#bt');const cyc=()=>{o.classList.add('in');t.textContent='Habla, Señor…';timers.push(setTimeout(()=>{o.classList.remove('in');t.textContent='…tu siervo oye';},4000));n++;$('#next').textContent=n>=6?'Siguiente':'Siguiente';};cyc();timers.push(setInterval(cyc,10000));}},
+ {k:'Paso 2 · Soltar',render(){return `<h2>¿Qué ruido hay en tu mente?</h2>
+  <p>Escribe cada preocupación, tarea o pensamiento que te distrae. No lo resuelvas ahora: solo nómbralo.</p>
+  <form class="addw" id="wf"><input id="wi" placeholder="Ej.: el trabajo, una conversación pendiente…" autocomplete="off" aria-label="Preocupación"><button class="btn" type="submit">Añadir</button></form>
+  <div class="worries" id="wl"></div>
+  <button class="btn ghost" id="give" type="button">Entregárselo a Dios</button>
+  <p class="verse" style="margin-top:18px">“Echando toda vuestra solicitud en él, porque él tiene cuidado de vosotros.” <span class="ref">1 Pedro 5:7</span></p>`},
+  init(){S.w=S.w||[];const draw=()=>{$('#wl').innerHTML=S.w.map(w=>`<span class="worry">${esc(w)}</span>`).join('')};draw();
+   $('#wf').addEventListener('submit',e=>{e.preventDefault();const v=$('#wi').value.trim();if(v){S.w.push(v);$('#wi').value='';draw()}});
+   $('#give').addEventListener('click',()=>{if(!S.w.length){$('#give').textContent='Escribe algo primero';return}bell();document.querySelectorAll('.worry').forEach((el,i)=>setTimeout(()=>el.classList.add('gone'),i*350));
+    timers.push(setTimeout(()=>{S.given=S.w.slice();S.w=[];$('#wl').innerHTML='<p class="verse">Ya está en sus manos. Puedes volver a ello después.</p>';$('#give').classList.add('hidden')},S.w.length*350+2400))});}},
+ {k:'Paso 3 · Leer despacio',render(){return `<h2>Lee despacio, dos veces.</h2>
+  <p>La segunda vez, toca la frase que te toque el corazón. No busques entenderlo todo: deja que una frase te encuentre.</p>
+  <div class="passage" id="ps">${P.t.split('|').map((f,i)=>`<button class="phr" type="button" data-i="${i}">${esc(f.trim())}</button>`).join(' ')}</div>
+  <p class="ref">${P.ref}</p><p class="small" id="phs"></p>`},
+  init(){const parts=P.t.split('|').map(s=>s.trim());const mark=()=>{document.querySelectorAll('.phr').forEach(b=>b.classList.toggle('sel',parts[b.dataset.i]===S.phrase));$('#phs').textContent=S.phrase?`Tu frase: “${S.phrase}”. Llévala al silencio.`:''};mark();
+   $('#ps').addEventListener('click',e=>{const b=e.target.closest('.phr');if(b){S.phrase=parts[b.dataset.i];mark()}});}},
+ {k:'Paso 4 · Escuchar',render(){return `<h2>Silencio. Estás con Él.</h2>
+  <p>Cierra los ojos. Si te distraes, no te juzgues: vuelve suavemente a ${S.phrase?`<em>“${esc(S.phrase)}”</em>`:'tu respiración'}.</p>
+  <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="rc" cx="50" cy="50" r="45" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="0"/></svg><div class="t" id="rt">${mins}:00</div></div>
+  <div class="row" style="justify-content:center"><button class="btn" id="go" type="button">Comenzar silencio</button></div>
+  <h3 style="font-size:24px;margin-top:22px">¿Qué ha venido a tu corazón?</h3>
+  <textarea id="heard" placeholder="Una palabra, una imagen, una persona, un versículo, una paz… o nada. Estar ya es oración.">${esc(S.heard||'')}</textarea>
+  <div class="note" style="margin-top:14px"><strong>Para discernir</strong> — “probad los espíritus si son de Dios” (1 Juan 4:1). Lo que viene del Espíritu Santo:
+  <ul><li>concuerda con la Biblia, nunca la contradice;</li><li>trae paz, aunque te confronte;</li><li>te acerca a Jesús y al amor a los demás.</li></ul>Para decisiones importantes, compártelo con alguien maduro en la fe.</div>`},
+  init(){$('#heard').addEventListener('input',e=>S.heard=e.target.value);let left=mins*60,run=false,iv=null;const tot=left;
+   const show=()=>{$('#rt').textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;$('#rc').setAttribute('stroke-dashoffset',(282.7*(1-left/tot)).toFixed(1))};
+   $('#go').addEventListener('click',()=>{if(run){clearInterval(iv);run=false;stopDrone();$('#go').textContent='Continuar';return}
+    if(left===tot)bell();startDrone();run=true;$('#go').textContent='Pausa';
+    iv=setInterval(()=>{left--;show();if(left<=0){clearInterval(iv);run=false;stopDrone();bell();$('#go').textContent='Amén';$('#go').disabled=true;$('#heard').focus()}},1000);timers.push(iv)});}},
+ {k:'Paso 5 · Responder',render(){return `<h2>Háblale con tus palabras.</h2>
+  <p>Dale gracias, pide, confiesa, entrega. No tiene que ser bonito; tiene que ser verdad.</p>
+  <textarea id="pray" placeholder="Padre, gracias por…">${esc(S.pray||'')}</textarea>
+  <p class="verse" style="margin-top:14px">“El mismo Espíritu pide por nosotros con gemidos indecibles.” <span class="ref">Romanos 8:26</span></p>
+  <p class="small" id="saved"></p>`},
+  init(){$('#pray').addEventListener('input',e=>S.pray=e.target.value);}}
+];
+const show=()=>{clear();stopDrone();const s=STEPS[step];$('#stage').innerHTML=`<div class="kicker">${s.k}</div>`+s.render();
+ $('#bar').innerHTML=STEPS.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('');$('#stepn').textContent=`${step+1} de ${STEPS.length}`;
+ $('#prev').style.visibility=step?'visible':'hidden';$('#next').textContent=step===STEPS.length-1?'Guardar en mi diario':'Siguiente';s.init();window.scrollTo(0,0)};
+const view=id=>{['home','sess','diary'].forEach(v=>$('#'+v).classList.toggle('hidden',v!==id));window.scrollTo(0,0)};
+
+$('#start').addEventListener('click',()=>{audio();S={};step=0;view('sess');show()});
+$('#prev').addEventListener('click',()=>{if(step>0){step--;show()}});
+$('#next').addEventListener('click',()=>{
+ if(step<STEPS.length-1){step++;show();return}
+ const d=new Date();const e={id:Date.now(),day:`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,date:d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}),mins,ref:P.ref,phrase:S.phrase||'',heard:S.heard||'',pray:S.pray||'',given:(S.given||[]).length};
+ const a=load();a.unshift(e);if(save(a)){clear();stopDrone();renderDiary();streak();view('diary')}else{$('#saved').textContent='No se pudo guardar en este navegador. Copia tu oración si quieres conservarla.'}});
+$('#quit').addEventListener('click',()=>{clear();stopDrone();view('home')});
+
+const renderDiary=()=>{const a=load();$('#entries').innerHTML=a.length?a.map(e=>`<article class="entry"><h3>${esc(e.date)}</h3><span class="small">${esc(e.mins)} min de silencio · ${esc(e.ref)}${e.given?` · ${esc(e.given)} cargas entregadas`:''}</span>
+ ${e.phrase?`<div class="lbl">Mi frase</div><p class="verse" style="font-size:20px">“${esc(e.phrase)}”</p>`:''}
+ ${e.heard?`<div class="lbl">Lo que recibí</div><p>${esc(e.heard)}</p>`:''}
+ ${e.pray?`<div class="lbl">Mi oración</div><p>${esc(e.pray)}</p>`:''}
+ <button class="del" type="button" data-id="${esc(e.id)}">Borrar</button></article>`).join(''):'<p class="verse">Aún no hay entradas. Tu primera oración te espera.</p>'};
+$('#entries').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;if(b.dataset.ok){save(load().filter(x=>String(x.id)!==b.dataset.id));renderDiary();streak()}else{b.dataset.ok=1;b.textContent='Toca otra vez para borrar'}});
+$('#toDiary').addEventListener('click',()=>{renderDiary();view('diary')});
+$('#back').addEventListener('click',()=>view('home'));
+}
+</script>
+</body>
+</html>
