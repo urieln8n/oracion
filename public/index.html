@@ -70,6 +70,24 @@ textarea::placeholder,input::placeholder{color:#8f97b3}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
 </style>
 
+<style>
+.hdr{position:sticky;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;background:linear-gradient(180deg,rgba(7,12,34,.9),rgba(7,12,34,0))}
+.brand{font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:600;letter-spacing:.01em}
+.brand i{font-style:normal;color:var(--gold)}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid rgba(226,185,96,.6);background:rgba(226,185,96,.12);color:var(--gold2);font-weight:800;font-size:14px;cursor:pointer}
+.pill svg,.lock{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-1px}
+.sec{margin-top:30px}
+.sec h3{font-size:28px;margin-bottom:10px}
+.glass{border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(246,220,154,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 50px rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+.plan{padding:20px;cursor:pointer;width:100%;text-align:left;color:inherit;font:inherit;display:block}
+.plan .k{font-size:13px;font-weight:800;color:var(--gold)}
+.plan h4{font-family:"Cormorant Garamond",serif;font-size:27px;font-weight:600;margin:4px 0}
+.plan .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.plan .days i{height:6px;border-radius:6px;background:rgba(255,255,255,.15)}.plan .days i.on{background:var(--gold)}
+.chip.locked{color:#c7c0ad}
+.premium-on .lock,.premium-on .only-free{display:none!important}
+</style>
+<header class="hdr"><span class="brand">Ora<i>ción</i></span><button class="pill" id="proBtn" type="button"><svg viewBox="0 0 24 24"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg><span id="proTxt">Premium</span></button></header>
 <main class="wrap" id="home">
   <h1 class="verse" id="hv">«He acallado mi alma como un niño destetado»</h1>
   <div class="vref ref" id="hr">Salmo 131:2</div>
@@ -93,10 +111,16 @@ textarea::placeholder,input::placeholder{color:#8f97b3}
     <button class="btn" id="start" type="button">Empezar a orar</button>
     <button class="btn ghost" id="quick" type="button">Silencio rápido</button>
   </div>
-  <div class="lbl2">Minutos de silencio</div>
-  <div class="mins" id="mins"></div>
-  <label class="row small" style="margin-top:6px"><input type="checkbox" id="snd" checked style="width:20px;height:20px;accent-color:#e2b960"> Campanilla y sonido suave</label>
-  <div class="thought"><div class="k">Lleva contigo un pensamiento</div><p id="tp"></p><span id="tr"></span></div>
+  <div class="sec"><h3>Tu silencio</h3>
+   <div class="lbl2" style="text-align:left;margin:0">Minutos</div>
+   <div class="mins" id="mins" style="justify-content:flex-start"></div>
+   <div class="lbl2" style="text-align:left;margin:12px 0 0">Sonido de fondo</div>
+   <div class="mins" id="sounds" style="justify-content:flex-start"></div>
+  </div>
+  <div class="sec"><h3>Plan guiado</h3>
+   <button class="glass plan" id="planCard" type="button"><span class="k" id="planK">7 días · Premium</span><h4>Aprender a escuchar a Dios</h4><span class="small" id="planSub">Un tema y un pasaje distinto cada día para entrar en el silencio.</span><div class="days" id="planDays"></div></button>
+  </div>
+  <div class="thought glass"><div class="k">Lleva contigo un pensamiento</div><p id="tp"></p><span id="tr"></span></div>
   <p class="small" id="streak" style="text-align:center"></p>
   <p class="small" style="text-align:center">Textos bíblicos: Reina-Valera 1909. Tu diario se guarda solo en este dispositivo.</p>
 </main>
@@ -155,8 +179,38 @@ textarea::placeholder,input::placeholder{color:#8f97b3}
   <button class="tab" type="button" data-v="diary"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/></svg>Diario</button>
 </nav>
 
+<style>
+.sheet{position:fixed;inset:0;z-index:20;display:grid;align-items:end;background:rgba(3,6,20,.6);backdrop-filter:blur(4px)}
+.sheet>div{max-width:560px;width:100%;margin:0 auto;max-height:92vh;overflow:auto;padding:26px 22px calc(26px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:linear-gradient(180deg,#1a2353,#0c1233 60%);border:1px solid rgba(246,220,154,.25);border-bottom:0;box-shadow:0 -20px 60px rgba(0,0,0,.5)}
+.sheet h2{font-size:38px;text-align:center}
+.sheet .price{text-align:center;margin:8px 0 18px}.sheet .price b{font-family:"Cormorant Garamond",serif;font-size:56px;color:var(--gold2)}.sheet .price span{color:var(--soft)}
+.perks{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:12px}
+.perks li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.perks li::before{content:"";width:22px;height:22px;border-radius:50%;margin-top:2px;background:radial-gradient(circle,#fff6dc,#e2b960 70%);box-shadow:0 0 12px rgba(246,220,154,.5)}
+.perks strong{display:block}.perks span{color:var(--soft);font-size:14.5px}
+.sheet .btn{width:100%}
+.fine{text-align:center;font-size:13px;color:var(--soft);margin-top:12px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;max-width:90vw;padding:12px 18px;border-radius:14px;background:#f6dc9a;color:#2a1d05;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+</style>
+<div class="sheet hidden" id="pay" role="dialog" aria-modal="true" aria-labelledby="payT"><div>
+  <h2 id="payT">Oración Premium</h2>
+  <div class="price"><b>5 €</b><span> / mes · cancela cuando quieras</span></div>
+  <ul class="perks">
+   <li><div><strong>Plan «Aprender a escuchar a Dios»</strong><span>7 días guiados, un tema y un pasaje para cada día.</span></div></li>
+   <li><div><strong>Sonidos para orar</strong><span>Lluvia, mar en calma y órgano suave durante el silencio.</span></div></li>
+   <li><div><strong>Silencios largos</strong><span>10, 20 y 30 minutos para orar sin prisa.</span></div></li>
+   <li><div><strong>Diario completo</strong><span>Todas tus oraciones guardadas y copiables, no solo las 7 últimas.</span></div></li>
+  </ul>
+  <button class="btn" id="subscribe" type="button">Suscribirme por 5 € al mes</button>
+  <button class="btn ghost" id="payClose" type="button" style="margin-top:10px">Ahora no</button>
+  <p class="fine">Pago seguro con Stripe. La oración guiada diaria sigue siendo gratis.</p>
+</div></div>
+<div class="toast hidden" id="toast" role="status"></div>
+
 <script>
 {
+/* Enlace de pago de Stripe (Payment Link de 5 €/mes). Al pagar, Stripe debe redirigir a https://oracion.andresrendon.com/?pro=gracias */
+const STRIPE_LINK='';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='quietud.diario.v1';
@@ -199,10 +253,46 @@ const P=PASSAGES[day%PASSAGES.length];
 const H=HEROES[day%HEROES.length],T=THOUGHTS[day%THOUGHTS.length];
 $('#hv').textContent=H[0];$('#hr').textContent=H[1];$('#tp').textContent=T[0];$('#tr').textContent=T[1];
 
-let mins=5;const MINS=[3,5,10,20];
-const drawMins=()=>{$('#mins').innerHTML=MINS.map(m=>`<button class="chip" type="button" data-m="${m}" aria-pressed="${m===mins}">${m} min</button>`).join('')};
-drawMins();
-$('#mins').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){mins=+b.dataset.m;drawMins()}});
+/* premium */
+const PKEY='oracion.premium.v1';
+let pro=false;try{pro=localStorage.getItem(PKEY)==='1'}catch(e){}
+const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add('hidden'),3200)};
+if(new URLSearchParams(location.search).get('pro')==='gracias'){pro=true;try{localStorage.setItem(PKEY,'1')}catch(e){}history.replaceState(null,'',location.pathname);setTimeout(()=>toast('¡Gracias! Ya tienes Oración Premium.'),400)}
+const LOCK='<svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const openPay=()=>{$('#pay').classList.remove('hidden');$('#subscribe').focus()};
+const closePay=()=>$('#pay').classList.add('hidden');
+$('#proBtn').addEventListener('click',()=>pro?toast('Tienes Oración Premium. Gracias por apoyar la app.'):openPay());
+$('#payClose').addEventListener('click',closePay);
+$('#pay').addEventListener('click',e=>{if(e.target.id==='pay')closePay()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePay()});
+$('#subscribe').addEventListener('click',()=>{if(STRIPE_LINK){location.href=STRIPE_LINK}else{toast('Las suscripciones abren muy pronto.')}});
+
+let mins=5;const MINS=[[3,0],[5,0],[10,1],[20,1],[30,1]];
+const drawMins=()=>{$('#mins').innerHTML=MINS.map(([m,p])=>`<button class="chip ${p&&!pro?'locked':''}" type="button" data-m="${m}" data-p="${p}" aria-pressed="${m===mins}">${p&&!pro?LOCK+' ':''}${m} min</button>`).join('')};
+$('#mins').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;if(+b.dataset.p&&!pro)return openPay();mins=+b.dataset.m;drawMins()});
+let sound='bell';const SOUNDS=[['bell','Solo campanilla',0],['rain','Lluvia',1],['sea','Mar en calma',1],['organ','Órgano suave',1],['none','Sin sonido',0]];
+const drawSounds=()=>{$('#sounds').innerHTML=SOUNDS.map(([k,l,p])=>`<button class="chip ${p&&!pro?'locked':''}" type="button" data-s="${k}" data-p="${p}" aria-pressed="${k===sound}">${p&&!pro?LOCK+' ':''}${l}</button>`).join('')};
+$('#sounds').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;if(+b.dataset.p&&!pro)return openPay();sound=b.dataset.s;drawSounds()});
+
+/* plan de 7 días */
+const PLAN=[
+ {t:'Aquietarse',ref:'Salmo 46:10',p:'Estad quietos, | y conoced que yo soy Dios: | ensalzado he de ser entre las gentes, | ensalzado seré en la tierra.'},
+ {t:'Soltar las cargas',ref:'Mateo 11:28-29',p:PASSAGES[0].t},
+ {t:'Reconocer su voz',ref:'Juan 10:27',p:PASSAGES[4].t},
+ {t:'El silbo apacible',ref:'1 Reyes 19:11-12',p:PASSAGES[5].t},
+ {t:'Habla, Señor',ref:'1 Samuel 3:10',p:'Y vino Jehová, y paró, | y llamó como las otras veces: ¡Samuel, Samuel! | Entonces Samuel dijo: | Habla, que tu siervo oye.'},
+ {t:'El Consolador',ref:'Juan 14:26',p:'Mas el Consolador, el Espíritu Santo, | al cual el Padre enviará en mi nombre, | él os enseñará todas las cosas, | y os recordará todas las cosas que os he dicho.'},
+ {t:'La paz que guarda',ref:'Filipenses 4:6-7',p:'Por nada estéis afanosos; | sino sean notorias vuestras peticiones delante de Dios | en toda oración y ruego, con hacimiento de gracias. | Y la paz de Dios, que sobrepuja todo entendimiento, | guardará vuestros corazones y vuestros entendimientos en Cristo Jesús.'}
+];
+const PLKEY='oracion.plan.v1';
+let planDone=0;try{planDone=+localStorage.getItem(PLKEY)||0}catch(e){}
+const drawPlan=()=>{const d=Math.min(planDone,7);$('#planDays').innerHTML=PLAN.map((_,i)=>`<i class="${i<d?'on':''}"></i>`).join('');
+ $('#planK').innerHTML=pro?(d>=7?'Plan completado':`Día ${d+1} de 7 · ${esc(PLAN[d].t)}`):`${LOCK} 7 días · Premium`;
+ $('#planSub').textContent=pro?(d>=7?'Has terminado los 7 días. Toca para empezar de nuevo.':'Toca para orar el día de hoy.'):'Un tema y un pasaje distinto cada día para entrar en el silencio.'};
+let cur=null;
+$('#planCard').addEventListener('click',()=>{if(!pro)return openPay();if(planDone>=7){planDone=0;try{localStorage.setItem(PLKEY,'0')}catch(e){}}const d=PLAN[planDone];cur={t:d.p,ref:d.ref,plan:planDone};begin(0)});
+
+const applyPro=()=>{document.body.classList.toggle('premium-on',pro);$('#proTxt').textContent=pro?'Premium activo':'Premium';drawMins();drawSounds();drawPlan()};
 
 const streak=()=>{const a=load();const days=new Set(a.map(x=>x.day));let n=0;const d=new Date();
  const k=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
@@ -218,10 +308,14 @@ let homeBreath=breathe($('#horb'),$('#hw'),$('#hn'));
 
 /* sonido */
 let ac=null,drone=null;
-const audio=()=>{if(!$('#snd').checked)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}};
+const audio=()=>{if(sound==='none')return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}};
 const bell=()=>{const a=audio();if(!a)return;const t=a.currentTime;[528,792,1056].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18/(i+1),t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+5);o.connect(g).connect(a.destination);o.start(t);o.stop(t+5.2)})};
-const startDrone=()=>{const a=audio();if(!a||drone)return;const g=a.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.05,a.currentTime+3);
- const os=[110,164.8,220.5].map(f=>{const o=a.createOscillator();o.type='sine';o.frequency.value=f;o.connect(g);o.start();return o});g.connect(a.destination);drone={g,os}};
+const noise=(a,brown)=>{const n=a.sampleRate*4,buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);let last=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(brown){last=(last+.02*w)/1.02;d[i]=last*3.5}else d[i]=w}const s=a.createBufferSource();s.buffer=buf;s.loop=true;return s};
+const startDrone=()=>{const a=audio();if(!a||drone||sound==='bell'||(!pro&&sound!=='bell'))return;const g=a.createGain();g.gain.value=0;g.connect(a.destination);const os=[];
+ if(sound==='organ'){g.gain.linearRampToValueAtTime(.05,a.currentTime+3);[130.8,196,261.6,329.6].forEach((f,i)=>{const o=a.createOscillator();o.type=i%2?'triangle':'sine';o.frequency.value=f;const og=a.createGain();og.gain.value=i?.5:1;o.connect(og).connect(g);o.start();os.push(o)})}
+ else if(sound==='rain'){g.gain.linearRampToValueAtTime(.12,a.currentTime+3);const s=noise(a,false),f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=1400;f.Q.value=.5;const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=400;s.connect(hp).connect(f).connect(g);s.start();os.push(s)}
+ else if(sound==='sea'){const s=noise(a,true),f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=700;const sw=a.createGain();sw.gain.value=.2;const l=a.createOscillator(),lg=a.createGain();l.frequency.value=.09;lg.gain.value=.18;l.connect(lg).connect(sw.gain);s.connect(f).connect(sw).connect(g);g.gain.linearRampToValueAtTime(.6,a.currentTime+3);s.start();l.start();os.push(s,l)}
+ drone={g,os}};
 const stopDrone=()=>{if(!drone||!ac)return;const d=drone;drone=null;d.g.gain.linearRampToValueAtTime(0,ac.currentTime+2);setTimeout(()=>d.os.forEach(o=>{try{o.stop()}catch(e){}}),2200)};
 
 /* sesión */
@@ -245,9 +339,10 @@ const STEPS=[
     timers.push(setTimeout(()=>{S.given=S.w.slice();S.w=[];$('#wl').innerHTML='<p class="sv">Ya está en sus manos. Puedes volver a ello después.</p>';$('#give').classList.add('hidden')},S.w.length*350+2400))})}},
  {k:'Paso 3 · Leer despacio',render(){return `<h2>Lee despacio, dos veces.</h2>
   <p>La segunda vez, toca la frase que te toque el corazón.</p>
-  <div class="passage" id="ps">${P.t.split('|').map((f,i)=>`<button class="phr" type="button" data-i="${i}">${esc(f.trim())}</button>`).join(' ')}</div>
-  <p class="ref" style="margin-top:8px">${P.ref}</p><p class="small" id="phs"></p>`},
-  init(){const parts=P.t.split('|').map(s=>s.trim());const mark=()=>{document.querySelectorAll('.phr').forEach(b=>b.classList.toggle('sel',parts[b.dataset.i]===S.phrase));$('#phs').textContent=S.phrase?`Tu frase: “${S.phrase}”. Llévala al silencio.`:''};mark();
+  ${cur?`<p class="ref">Plan · Día ${cur.plan+1}: ${esc(PLAN[cur.plan].t)}</p>`:''}
+  <div class="passage" id="ps">${(cur||P).t.split('|').map((f,i)=>`<button class="phr" type="button" data-i="${i}">${esc(f.trim())}</button>`).join(' ')}</div>
+  <p class="ref" style="margin-top:8px">${(cur||P).ref}</p><p class="small" id="phs"></p>`},
+  init(){const parts=(cur||P).t.split('|').map(s=>s.trim());const mark=()=>{document.querySelectorAll('.phr').forEach(b=>b.classList.toggle('sel',parts[b.dataset.i]===S.phrase));$('#phs').textContent=S.phrase?`Tu frase: “${S.phrase}”. Llévala al silencio.`:''};mark();
    $('#ps').addEventListener('click',e=>{const b=e.target.closest('.phr');if(b){S.phrase=parts[b.dataset.i];mark()}})}},
  {k:'Paso 4 · Escuchar',render(){return `<h2>Silencio. Estás con Él.</h2>
   <p>Cierra los ojos. Si te distraes, no te juzgues: vuelve suavemente a ${S.phrase?`<em>“${esc(S.phrase)}”</em>`:'tu respiración'}.</p>
@@ -278,24 +373,31 @@ const view=id=>{['home','sess','diary'].forEach(v=>$('#'+v).classList.toggle('hi
  if(id!=='sess'){clear();stopDrone()}window.scrollTo(0,0)};
 const begin=at=>{audio();S={};step=at;view('sess');show()};
 
-$('#start').addEventListener('click',()=>begin(0));
-$('#quick').addEventListener('click',()=>begin(3));
+$('#start').addEventListener('click',()=>{cur=null;begin(0)});
+$('#quick').addEventListener('click',()=>{cur=null;begin(3)});
 $('#prev').addEventListener('click',()=>{if(step>0){step--;show()}});
 $('#next').addEventListener('click',()=>{
  if(step<STEPS.length-1){step++;show();return}
- const d=new Date();const e={id:Date.now(),day:`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,date:d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}),mins,ref:P.ref,phrase:S.phrase||'',heard:S.heard||'',pray:S.pray||'',given:(S.given||[]).length};
- const a=load();a.unshift(e);if(save(a)){renderDiary();streak();view('diary')}else{$('#saved').textContent='No se pudo guardar en este navegador. Copia tu oración si quieres conservarla.'}});
+ const d=new Date();const e={id:Date.now(),day:`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,date:d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}),mins,ref:(cur||P).ref,phrase:S.phrase||'',heard:S.heard||'',pray:S.pray||'',given:(S.given||[]).length};
+ const a=load();a.unshift(e);if(save(a)){if(cur){planDone=cur.plan+1;try{localStorage.setItem(PLKEY,String(planDone))}catch(x){}cur=null;drawPlan()}renderDiary();streak();view('diary')}else{$('#saved').textContent='No se pudo guardar en este navegador. Copia tu oración si quieres conservarla.'}});
 $('#quit').addEventListener('click',()=>view('home'));
 
-const renderDiary=()=>{const a=load();$('#entries').innerHTML=a.length?a.map(e=>`<article class="entry"><h3>${esc(e.date)}</h3><span class="small">${esc(e.mins)} min de silencio · ${esc(e.ref)}${e.given?` · ${esc(e.given)} cargas entregadas`:''}</span>
+const renderDiary=()=>{const all=load();const a=pro?all:all.slice(0,7);const hid=all.length-a.length;
+ const more=hid>0?`<button class="glass plan" type="button" id="moreD"><span class="k">${LOCK} Premium</span><h4>${hid} ${hid===1?'oración más antigua':'oraciones más antiguas'}</h4><span class="small">Con Premium ves y copias todo tu diario.</span></button>`:'';
+ const copy=pro&&all.length?`<button class="btn ghost" type="button" id="copyD" style="margin:6px 0 4px">Copiar mi diario</button>`:'';
+ $('#entries').innerHTML=copy+(a.length?a.map(e=>`<article class="entry"><h3>${esc(e.date)}</h3><span class="small">${esc(e.mins)} min de silencio · ${esc(e.ref)}${e.given?` · ${esc(e.given)} cargas entregadas`:''}</span>
  ${e.phrase?`<div class="lb">Mi frase</div><p class="sv" style="margin-top:4px">“${esc(e.phrase)}”</p>`:''}
  ${e.heard?`<div class="lb">Lo que recibí</div><p>${esc(e.heard)}</p>`:''}
  ${e.pray?`<div class="lb">Mi oración</div><p>${esc(e.pray)}</p>`:''}
- <button class="del" type="button" data-id="${esc(e.id)}">Borrar</button></article>`).join(''):'<p class="sv">Aún no hay entradas. Tu primera oración te espera.</p>'};
-$('#entries').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;if(b.dataset.ok){save(load().filter(x=>String(x.id)!==b.dataset.id));renderDiary();streak()}else{b.dataset.ok=1;b.textContent='Toca otra vez para borrar'}});
+ <button class="del" type="button" data-id="${esc(e.id)}">Borrar</button></article>`).join(''):'<p class="sv">Aún no hay entradas. Tu primera oración te espera.</p>')+more};
+$('#entries').addEventListener('click',e=>{
+ if(e.target.closest('#moreD'))return openPay();
+ if(e.target.closest('#copyD')){const txt=load().map(x=>[x.date,x.ref,x.phrase&&'Mi frase: '+x.phrase,x.heard&&'Lo que recibí: '+x.heard,x.pray&&'Mi oración: '+x.pray].filter(Boolean).join('\n')).join('\n\n');navigator.clipboard.writeText(txt).then(()=>toast('Diario copiado.'),()=>toast('No se pudo copiar en este navegador.'));return}
+ const b=e.target.closest('.del');if(!b)return;if(b.dataset.ok){save(load().filter(x=>String(x.id)!==b.dataset.id));renderDiary();streak()}else{b.dataset.ok=1;b.textContent='Toca otra vez para borrar'}});
 document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;
- if(t.dataset.v==='sess'){if($('#sess').classList.contains('hidden'))begin(0);return}
+ if(t.dataset.v==='sess'){if($('#sess').classList.contains('hidden')){cur=null;begin(0)}return}
  if(t.dataset.v==='diary')renderDiary();view(t.dataset.v)});
+applyPro();
 }
 </script>
 </body>
